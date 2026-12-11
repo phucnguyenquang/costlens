@@ -1,0 +1,12 @@
+{
+  "name": "@costlens/core",
+  "version": "1.0.0",
+  "description": "Core local AI usage log parsers, token pricing engine, cache analyzer, license validator, and expense report exporters for CostLens",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/__tests__/*.test.js"
+  },
+  "license": "MIT"
+}

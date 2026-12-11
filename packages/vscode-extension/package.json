@@ -1,0 +1,114 @@
+{
+  "name": "costlens-vscode",
+  "displayName": "CostLens — AI Coding Spend & Token Tracker",
+  "description": "Local-first AI spend, token counter, cache efficiency & expense report tracker for Claude Code, Codex CLI, Cline, Roo Code, and Gemini CLI.",
+  "version": "1.0.0",
+  "publisher": "phucnguyenquang",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phucnguyenquang/costlens"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "ai cost",
+    "token tracker",
+    "claude code",
+    "codex",
+    "cline",
+    "roo code",
+    "gemini cli",
+    "llm usage",
+    "expense report",
+    "budget"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "costlens.openDashboard",
+        "title": "CostLens: Open AI Spend Dashboard"
+      },
+      {
+        "command": "costlens.refresh",
+        "title": "CostLens: Refresh Usage Now"
+      },
+      {
+        "command": "costlens.exportReport",
+        "title": "CostLens: Export Expense Report (Pro)"
+      },
+      {
+        "command": "costlens.activateLicense",
+        "title": "CostLens: Activate Pro License Key"
+      },
+      {
+        "command": "costlens.deactivateLicense",
+        "title": "CostLens: Deactivate Pro License"
+      }
+    ],
+    "configuration": {
+      "title": "CostLens",
+      "properties": {
+        "costlens.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 10,
+          "description": "How often (in seconds) CostLens rescans local AI agent logs."
+        },
+        "costlens.dailyBudgetUsd": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Optional daily AI spend budget in USD (0 = disabled). Triggers alert in Pro."
+        },
+        "costlens.monthlyBudgetUsd": {
+          "type": "number",
+          "default": 50,
+          "minimum": 0,
+          "description": "Optional monthly AI spend budget in USD (0 = disabled)."
+        },
+        "costlens.checkoutUrl": {
+          "type": "string",
+          "default": "https://phucnguyenquang.github.io/costlens/#pricing",
+          "description": "Checkout URL for CostLens Pro license keys."
+        },
+        "costlens.licenseProvider": {
+          "type": "string",
+          "enum": ["lemonsqueezy", "polar"],
+          "default": "lemonsqueezy",
+          "description": "License validation provider."
+        },
+        "costlens.polarOrganizationId": {
+          "type": "string",
+          "default": "",
+          "description": "Polar.sh Organization ID (only needed if using Polar license keys)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@costlens/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0"
+  }
+}

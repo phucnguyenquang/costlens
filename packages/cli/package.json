@@ -1,0 +1,33 @@
+{
+  "name": "costlens-ai",
+  "version": "1.0.0",
+  "description": "Local-first AI coding spend, token, cache efficiency & expense tracker for Claude Code, Codex, Cline, Roo Code, and Gemini CLI.",
+  "bin": {
+    "costlens": "dist/index.js",
+    "costlens-ai": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "ai",
+    "claude-code",
+    "codex",
+    "cline",
+    "gemini",
+    "tokens",
+    "cost-tracker",
+    "llm",
+    "cli"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --outfile=dist/index.js --platform=node --format=cjs --minify"
+  },
+  "devDependencies": {
+    "@costlens/core": "^1.0.0",
+    "esbuild": "^0.25.0"
+  },
+  "license": "MIT"
+}

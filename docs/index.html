@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CostLens — Local-First AI Coding Spend & Expense Tracker</title>
+  <meta name="description" content="Track AI coding spend, token usage, prompt cache savings, and export expense reports for Claude Code, Codex CLI, Cline, Roo Code, and Gemini CLI. 100% local." />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #121620;
+      --border: rgba(255,255,255,0.09);
+      --fg: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .nav-links { display: flex; gap: 20px; align-items: center; font-size: 14px; }
+    a { color: var(--fg); text-decoration: none; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--fg); }
+    .hero {
+      text-align: center;
+      padding: 84px 0 64px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 auto 18px;
+      max-width: 780px;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    .cmd {
+      margin: 26px auto 0;
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      color: #93c5fd;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 48px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    #pricing { padding: 48px 0 72px; }
+    .section-title { text-align: center; font-size: 30px; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .price-card.featured { border-color: var(--accent); box-shadow: 0 0 40px rgba(59,130,246,0.12); }
+    .price { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; margin: 12px 0 4px; }
+    .price span { font-size: 15px; font-weight: 400; color: var(--muted); }
+    ul { list-style: none; padding: 0; margin: 20px 0 28px; flex: 1; }
+    li { padding: 6px 0; font-size: 14px; color: #d1d5db; }
+    li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="logo"><span class="dot"></span> CostLens</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="https://github.com/phucnguyenquang/costlens">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill">100% Local &amp; Private · Works in VS Code, Cursor, Windsurf &amp; Terminal</div>
+      <h1>See what your AI coding agents actually cost — live.</h1>
+      <p class="lead">
+        CostLens reads local usage logs from Claude Code, Codex CLI, Cline, Roo Code, and Gemini CLI.
+        Track spend per project, measure prompt-cache savings, and export reimbursement-ready PDF &amp; CSV reports.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#pricing">Get CostLens Pro</a>
+        <a class="btn" href="https://github.com/phucnguyenquang/costlens">Install Free Extension</a>
+      </div>
+      <div>
+        <div class="cmd">$ npx costlens-ai</div>
+      </div>
+    </section>
+
+    <section id="features" class="grid">
+      <div class="card">
+        <h3>Multi-Agent Unified Ledger</h3>
+        <p>Automatically parses Claude Code, OpenAI Codex CLI, Cline, Roo Code, and Gemini CLI logs in one clean dashboard.</p>
+      </div>
+      <div class="card">
+        <h3>Prompt Cache Savings</h3>
+        <p>See your exact cache hit rate and how many dollars prompt caching saved you — or where cache misses are burning tokens.</p>
+      </div>
+      <div class="card">
+        <h3>Expense &amp; Client Reports</h3>
+        <p>Attribute AI spend per Git repository and export 1-click CSV or print-ready PDF/HTML statements for employer reimbursement.</p>
+      </div>
+      <div class="card">
+        <h3>Zero Cloud, Zero API Keys</h3>
+        <p>Everything runs locally on your machine. Your code, prompts, and logs never leave your disk.</p>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2 class="section-title">Simple, developer-friendly pricing</h2>
+      <p class="section-sub">Start free forever. Upgrade when you want project attribution, budget alerts, and expense reports.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <h3>Free</h3>
+          <div class="price">$0 <span>forever</span></div>
+          <ul>
+            <li>Live VS Code / Cursor status bar ticker</li>
+            <li>All 5 local AI agent log parsers</li>
+            <li>Today &amp; 7-day spend + cache savings</li>
+            <li>Open-source <code>npx costlens-ai</code> CLI</li>
+          </ul>
+          <a class="btn" href="https://github.com/phucnguyenquang/costlens">Install Free</a>
+        </div>
+        <div class="price-card featured">
+          <h3>CostLens Pro</h3>
+          <div class="price">$4.99 <span>/ month · or $19/year</span></div>
+          <ul>
+            <li>Full 30-day &amp; all-time trend charts</li>
+            <li>Unlimited per-project / per-client attribution</li>
+            <li>Daily &amp; monthly budget cap alerts</li>
+            <li>1-click CSV, JSON &amp; PDF/HTML Expense Reports</li>
+            <li>Activates on up to 3 machines (offline-friendly)</li>
+          </ul>
+          <!-- Replace href below with your live Lemon Squeezy or Polar checkout URL -->
+          <a class="btn primary" href="https://lemonsqueezy.com" id="checkout-btn">Get Pro License Key →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 CostLens · Built for developers who ship with AI</span>
+      <span>100% Local-First · MIT Core</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "costlens-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CostLens — Local-first AI coding spend, token, cache efficiency & expense tracker for VS Code, Cursor, Windsurf, and CLI",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@costlens/core && npm run build --workspace=costlens-ai && npm run build --workspace=costlens-vscode",
+    "test": "npm run test --workspace=@costlens/core",
+    "package:vsix": "npm run package --workspace=costlens-vscode",
+    "cli": "node packages/cli/dist/index.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
