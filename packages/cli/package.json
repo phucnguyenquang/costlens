@@ -1,6 +1,6 @@
 {
   "name": "costlens-ai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first AI coding spend, token, cache efficiency & expense tracker for Claude Code, Codex, Cline, Roo Code, and Gemini CLI.",
   "bin": {
     "costlens": "dist/index.js",

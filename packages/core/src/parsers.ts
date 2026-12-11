@@ -372,6 +372,202 @@ export function parseGeminiCliLogs(geminiDir: string, sinceMs = 0): UsageEvent[]
   return events;
 }
 
+/**
+ * 5. OpenCode parser (~/.local/share/opencode/storage/message/**\/*.json)
+ */
+export function parseOpenCodeLogs(opencodeDir: string, sinceMs = 0): UsageEvent[] {
+  const files = collectFiles(path.join(opencodeDir, 'storage', 'message'), '.json', 5);
+  const events: UsageEvent[] = [];
+
+  for (const file of files) {
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(file);
+    } catch {
+      continue;
+    }
+    if (sinceMs > 0 && stat.mtimeMs < sinceMs) continue;
+
+    let msg: any;
+    try {
+      msg = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      continue;
+    }
+
+    const tokens = msg?.tokens;
+    if (!tokens || typeof tokens !== 'object') continue;
+
+    const inputTokens = num(tokens.input);
+    const outputTokens = num(tokens.output) + num(tokens.reasoning);
+    const cacheReadTokens = num(tokens.cache?.read);
+    const cacheWriteTokens = num(tokens.cache?.write);
+    const reportedCostUsd = typeof msg?.cost === 'number' ? msg.cost : undefined;
+
+    if (inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens === 0 && !reportedCostUsd) {
+      continue;
+    }
+
+    const timestamp = parseTimestamp(msg?.time?.created ?? msg?.timestamp, stat.mtimeMs);
+    if (sinceMs > 0 && timestamp < sinceMs) continue;
+
+    const cwd = typeof msg?.path?.cwd === 'string' ? msg.path.cwd : undefined;
+    events.push({
+      id: `opencode:${msg?.id ?? path.basename(file, '.json')}`,
+      timestamp,
+      agent: 'opencode',
+      model: String(msg?.modelID ?? msg?.model ?? 'claude-sonnet-4'),
+      project: inferProjectName(cwd, path.basename(path.dirname(file))),
+      projectPath: cwd,
+      sessionId: typeof msg?.sessionID === 'string' ? msg.sessionID : path.basename(path.dirname(file)),
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+      reportedCostUsd,
+    });
+  }
+
+  return events;
+}
+
+/**
+ * 6. Aider parser (.aider.chat.history.md — parses "Tokens: 12k sent, 1.2k received. Cost: $0.05 message")
+ */
+function parseCompactCount(raw: string): number {
+  const cleaned = raw.replace(/,/g, '').trim().toLowerCase();
+  if (cleaned.endsWith('m')) return Math.round(parseFloat(cleaned) * 1_000_000) || 0;
+  if (cleaned.endsWith('k')) return Math.round(parseFloat(cleaned) * 1_000) || 0;
+  return Math.round(parseFloat(cleaned)) || 0;
+}
+
+export function parseAiderLogs(historyFiles: string[], sinceMs = 0): UsageEvent[] {
+  const events: UsageEvent[] = [];
+  const tokenRe = /Tokens:\s*([\d.,]+[kKmM]?)\s*sent,\s*([\d.,]+[kKmM]?)\s*received(?:\.\s*Cost:\s*\$([\d.]+))?/i;
+  const dateRe = /^#\s*aider chat started at\s+(.+)$/i;
+
+  for (const file of historyFiles) {
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(file);
+    } catch {
+      continue;
+    }
+    if (sinceMs > 0 && stat.mtimeMs < sinceMs) continue;
+
+    let content: string;
+    try {
+      content = fs.readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+
+    const projectDir = path.dirname(file);
+    const project = inferProjectName(projectDir);
+    let currentTs = stat.mtimeMs;
+    const lines = content.split('\n');
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      const dateMatch = line.match(dateRe);
+      if (dateMatch) {
+        currentTs = parseTimestamp(dateMatch[1].trim(), currentTs);
+        continue;
+      }
+
+      const m = line.match(tokenRe);
+      if (!m) continue;
+      if (sinceMs > 0 && currentTs < sinceMs) continue;
+
+      const inputTokens = parseCompactCount(m[1]);
+      const outputTokens = parseCompactCount(m[2]);
+      const reportedCostUsd = m[3] ? parseFloat(m[3]) : undefined;
+      if (inputTokens + outputTokens === 0 && !reportedCostUsd) continue;
+
+      events.push({
+        id: `aider:${file}:${i}`,
+        timestamp: currentTs,
+        agent: 'aider',
+        model: 'claude-sonnet-4',
+        project,
+        projectPath: projectDir,
+        sessionId: path.basename(file),
+        inputTokens,
+        outputTokens,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        reportedCostUsd: Number.isFinite(reportedCostUsd) ? reportedCostUsd : undefined,
+      });
+    }
+  }
+
+  return events;
+}
+
+/**
+ * 7. Continue.dev parser (~/.continue/dev_data/**\/*.jsonl)
+ */
+export function parseContinueLogs(continueDir: string, sinceMs = 0): UsageEvent[] {
+  const files = collectFiles(path.join(continueDir, 'dev_data'), '.jsonl', 4);
+  const events: UsageEvent[] = [];
+
+  for (const file of files) {
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(file);
+    } catch {
+      continue;
+    }
+    if (sinceMs > 0 && stat.mtimeMs < sinceMs) continue;
+
+    let content: string;
+    try {
+      content = fs.readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+
+    const lines = content.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+
+      let obj: any;
+      try {
+        obj = JSON.parse(line);
+      } catch {
+        continue;
+      }
+
+      const inputTokens = num(obj?.promptTokens ?? obj?.usage?.prompt_tokens ?? obj?.usage?.input_tokens);
+      const outputTokens = num(
+        obj?.completionTokens ?? obj?.usage?.completion_tokens ?? obj?.usage?.output_tokens
+      );
+      if (inputTokens + outputTokens === 0) continue;
+
+      const timestamp = parseTimestamp(obj?.timestamp, stat.mtimeMs);
+      if (sinceMs > 0 && timestamp < sinceMs) continue;
+
+      const cwd = typeof obj?.workspaceDir === 'string' ? obj.workspaceDir : undefined;
+      events.push({
+        id: `continue:${path.basename(file)}:${i}`,
+        timestamp,
+        agent: 'continue',
+        model: String(obj?.modelTitle ?? obj?.model ?? 'gpt-4o'),
+        project: inferProjectName(cwd),
+        projectPath: cwd,
+        sessionId: path.basename(file, '.jsonl'),
+        inputTokens,
+        outputTokens,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+      });
+    }
+  }
+
+  return events;
+}
+
 export function getDefaultVsCodeStorageDirs(homeDir: string): string[] {
   const platform = process.platform;
   const editors = ['Code', 'Cursor', 'Windsurf', 'Antigravity', 'VSCodium'];
@@ -398,12 +594,18 @@ export function scanAllLocalUsage(options: ScanOptions = {}): UsageEvent[] {
   const codexDir = options.codexSessionsDir || path.join(homeDir, '.codex', 'sessions');
   const geminiDir = options.geminiDir || path.join(homeDir, '.gemini');
   const vscodeDirs = options.vscodeStorageDirs || getDefaultVsCodeStorageDirs(homeDir);
+  const opencodeDir = options.opencodeDir || path.join(homeDir, '.local', 'share', 'opencode');
+  const continueDir = options.continueDir || path.join(homeDir, '.continue');
+  const aiderFiles = options.aiderHistoryFiles || [path.join(homeDir, '.aider.chat.history.md')];
 
   const all: UsageEvent[] = [
     ...parseClaudeCodeLogs(claudeDir, sinceMs),
     ...parseCodexLogs(codexDir, sinceMs),
     ...parseClineAndRooLogs(vscodeDirs, sinceMs),
     ...parseGeminiCliLogs(geminiDir, sinceMs),
+    ...parseOpenCodeLogs(opencodeDir, sinceMs),
+    ...parseAiderLogs(aiderFiles, sinceMs),
+    ...parseContinueLogs(continueDir, sinceMs),
   ];
 
   all.sort((a, b) => a.timestamp - b.timestamp);

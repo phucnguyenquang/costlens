@@ -166,11 +166,45 @@ function renderReport(report: AggregatedReport, isDemo: boolean): string {
   return lines.join('\n');
 }
 
+function renderShareCard(report: AggregatedReport, isDemo: boolean): string {
+  const topModel = report.byModel[0]?.model ?? 'N/A';
+  const topProject = report.byProject[0]?.project ?? 'N/A';
+  const agents = report.detectedAgents.length > 0 ? report.detectedAgents.join(', ') : 'none yet';
+  const hitRate = `${(report.allTime.cacheHitRate * 100).toFixed(1)}%`;
+
+  const w = 56;
+  const line = (label: string, val: string) => {
+    const valWidth = w - 25;
+    const clipped = val.length > valWidth ? val.slice(0, valWidth - 1) + '…' : val;
+    const inner = `  ${padRight(label, 19)} ${padLeft(clipped, valWidth)}  `;
+    return `  │${inner}│`;
+  };
+
+  return [
+    '',
+    `  ╭${'─'.repeat(w - 2)}╮`,
+    `  │${padRight(`  CostLens AI Spend Card${isDemo ? ' [DEMO]' : ''}`, w - 2)}│`,
+    `  ├${'─'.repeat(w - 2)}┤`,
+    line('30-Day AI Spend', formatUsd(report.last30Days.costUsd)),
+    line('Today', formatUsd(report.today.costUsd)),
+    line('Cache Saved', `${formatUsd(report.allTime.cacheSavingsUsd)} (${hitRate})`),
+    line('Total Tokens', formatTokens(report.allTime.totalTokens)),
+    line('Top Model', topModel),
+    line('Top Project', topProject),
+    line('Agents', agents),
+    `  ├${'─'.repeat(w - 2)}┤`,
+    `  │${padRight('  Run yours: npx costlens-ai --card', w - 2)}│`,
+    `  ╰${'─'.repeat(w - 2)}╯`,
+    '',
+  ].join('\n');
+}
+
 function parseArgs(argv: string[]) {
   const args = {
     json: false,
     demo: false,
     watch: false,
+    card: false,
     help: false,
     days: 0,
     csvPath: '',
@@ -182,6 +216,7 @@ function parseArgs(argv: string[]) {
     if (a === '--json') args.json = true;
     else if (a === '--demo') args.demo = true;
     else if (a === '--watch' || a === '-w') args.watch = true;
+    else if (a === '--card') args.card = true;
     else if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--days' && argv[i + 1]) args.days = Number(argv[++i]) || 0;
     else if (a === '--csv' && argv[i + 1]) args.csvPath = argv[++i];
@@ -199,6 +234,7 @@ Usage:
 
 Options:
   --days <n>       Only scan logs from the last N days
+  --card           Print a compact shareable AI Spend Card
   --json           Output full aggregated report as JSON
   --csv <file>     Export itemized usage events to CSV
   --html <file>    Export print-ready HTML/PDF expense report
@@ -227,6 +263,11 @@ function runOnce(args: ReturnType<typeof parseArgs>): void {
 
   if (args.json) {
     console.log(exportReportToJson(report));
+    return;
+  }
+
+  if (args.card) {
+    console.log(renderShareCard(report, args.demo));
     return;
   }
 

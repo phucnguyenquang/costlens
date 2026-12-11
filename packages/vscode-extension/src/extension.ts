@@ -6,6 +6,7 @@ import {
   activateLemonSqueezyKey,
   aggregateUsage,
   AggregatedReport,
+  CustomPricingOverrides,
   exportEventsToCsv,
   exportExpenseReportHtml,
   exportReportToJson,
@@ -53,6 +54,7 @@ function getConfig() {
     checkoutUrl: cfg.get<string>('checkoutUrl', 'https://buy.polar.sh/polar_cl_3MAnvB8PxnQV5tXfWQSRtWLZdxc2I3dtrj4kK3a16Gk'),
     licenseProvider: cfg.get<'lemonsqueezy' | 'polar'>('licenseProvider', 'polar'),
     polarOrganizationId: cfg.get<string>('polarOrganizationId', '4f4fb652-9866-49a4-9226-5b97ea28fe75'),
+    customModelPricing: cfg.get<CustomPricingOverrides>('customModelPricing', {}),
   };
 }
 
@@ -112,15 +114,19 @@ function updateStatusBar(report: AggregatedReport, isPro: boolean): void {
 
 function refreshData(context: vscode.ExtensionContext): void {
   try {
-    latestEvents = scanAllLocalUsage();
-    latestReport = aggregateUsage(latestEvents);
+    const cfg = getConfig();
+    const workspaceAiderFiles = (vscode.workspace.workspaceFolders ?? []).map((f) =>
+      path.join(f.uri.fsPath, '.aider.chat.history.md')
+    );
+    const aiderHistoryFiles = [path.join(os.homedir(), '.aider.chat.history.md'), ...workspaceAiderFiles];
+    latestEvents = scanAllLocalUsage({ aiderHistoryFiles });
+    latestReport = aggregateUsage(latestEvents, Date.now(), cfg.customModelPricing);
     const license = getLicenseState(context);
     const isPro = isProActive(license);
 
     updateStatusBar(latestReport, isPro);
 
     if (dashboardPanel) {
-      const cfg = getConfig();
       dashboardPanel.webview.html = renderDashboardHtml(latestReport, {
         isPro,
         checkoutUrl: cfg.checkoutUrl,

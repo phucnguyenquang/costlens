@@ -3,6 +3,7 @@ import {
   AgentSource,
   AgentSummary,
   AggregatedReport,
+  CustomPricingOverrides,
   DailySummary,
   ModelSummary,
   PricedUsageEvent,
@@ -50,8 +51,12 @@ function toLocalDateKey(ts: number): string {
   return `${y}-${m}-${day}`;
 }
 
-export function aggregateUsage(events: UsageEvent[], nowMs = Date.now()): AggregatedReport {
-  const priced = events.map(priceUsageEvent);
+export function aggregateUsage(
+  events: UsageEvent[],
+  nowMs = Date.now(),
+  customPricing?: CustomPricingOverrides
+): AggregatedReport {
+  const priced = events.map((e) => priceUsageEvent(e, customPricing));
 
   const startOfToday = new Date(nowMs);
   startOfToday.setHours(0, 0, 0, 0);

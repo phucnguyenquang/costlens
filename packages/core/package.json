@@ -1,6 +1,6 @@
 {
   "name": "@costlens/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Core local AI usage log parsers, token pricing engine, cache analyzer, license validator, and expense report exporters for CostLens",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

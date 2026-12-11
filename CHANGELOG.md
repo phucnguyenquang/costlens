@@ -2,6 +2,13 @@
 
 All notable changes to **CostLens** will be documented in this file.
 
+## [1.1.0] - 2026-12-11
+### Added
+- **3 New Local AI Agent Parsers (now 8 total):** Added OpenCode (`~/.local/share/opencode`), Aider (`.aider.chat.history.md`), and Continue.dev (`~/.continue/dev_data`) alongside Claude Code, Codex CLI, Cline, Roo Code, and Gemini CLI.
+- **2026 Model Pricing & Custom Overrides:** Added explicit pricing for Claude 4.5 (Opus/Sonnet/Haiku), GPT-6, and Gemini 3/4, plus `costlens.customModelPricing` setting in VS Code for enterprise/discounted token rates.
+- **Shareable Viral Spend Card (`npx costlens-ai --card`):** Compact terminal summary card built for sharing on X/Reddit/Slack.
+- **Annual Pro Plan (`$19/yr`, Save 68%):** Added live Polar.sh annual checkout option alongside Monthly (`$4.99/mo`) on the landing page.
+
 ## [1.0.0] - 2026-12-11
 ### Added
 - **Core Engine (`@costlens/core`):**

@@ -1,8 +1,8 @@
 {
   "name": "costlens-vscode",
   "displayName": "CostLens — AI Coding Spend & Token Tracker",
-  "description": "Local-first AI spend, token counter, cache efficiency & expense report tracker for Claude Code, Codex CLI, Cline, Roo Code, and Gemini CLI.",
-  "version": "1.0.0",
+  "description": "Local-first AI spend, token counter, cache efficiency & expense report tracker for Claude Code, Codex CLI, Cline, Roo Code, Gemini CLI, OpenCode, Aider, and Continue.dev.",
+  "version": "1.1.0",
   "publisher": "phucnguyenquang",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -93,6 +93,11 @@
           "type": "string",
           "default": "4f4fb652-9866-49a4-9226-5b97ea28fe75",
           "description": "Polar.sh Organization ID (used for Polar license key validation)."
+        },
+        "costlens.customModelPricing": {
+          "type": "object",
+          "default": {},
+          "description": "Optional per-1M-token USD pricing overrides keyed by model name substring, e.g. {\"gpt-6\": {\"inputPerMillion\": 2, \"outputPerMillion\": 12}}."
         }
       }
     }

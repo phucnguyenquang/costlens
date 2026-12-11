@@ -18,8 +18,10 @@ This file defines the mission, architecture, live distribution channels, release
 - **Polar.sh Store (Merchant of Record):**
   - Organization: `CostLens` (`costlens`)
   - Organization ID: `4f4fb652-9866-49a4-9226-5b97ea28fe75`
-  - Pro Product: `CostLens Pro` (`$4.99/mo`, License Keys benefit `CL-`, 3 activations)
-  - Live Checkout Link: `https://buy.polar.sh/polar_cl_3MAnvB8PxnQV5tXfWQSRtWLZdxc2I3dtrj4kK3a16Gk`
+  - Pro Monthly Product: `CostLens Pro` (`$4.99/mo`, License Keys benefit `CL-`, 3 activations)
+  - Live Monthly Checkout: `https://buy.polar.sh/polar_cl_3MAnvB8PxnQV5tXfWQSRtWLZdxc2I3dtrj4kK3a16Gk`
+  - Pro Annual Product: `CostLens Pro (Annual)` (`$19/yr`, save 68%, same `CL-` License Keys benefit)
+  - Live Annual Checkout: `https://buy.polar.sh/polar_cl_hcsy8MAacd28FHCUqogeqoEPUEtCxsGT5IfbW0HUecm`
 
 ## 3. Repository Structure
 ```

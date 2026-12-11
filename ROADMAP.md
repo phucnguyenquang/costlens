@@ -15,17 +15,15 @@ North Star: **\$50+/month recurring revenue** (11+ monthly Pro subscribers or eq
 
 ---
 
-## Next — v1.1.0 (Conversion & Retention)
-- [ ] **Annual Plan (`$19/yr`) & Team Pack (`$29/yr` for 5 seats)** on Polar.sh + toggle on landing page (increases average order value & immediate cashflow)
-- [ ] **More Local Agent Parsers:**
-  - [ ] OpenCode (`~/.local/share/opencode/`)
-  - [ ] Aider (`.aider.chat.history.md` / cost logs)
-  - [ ] Continue.dev (`~/.continue/dev_data/`)
-- [ ] **Updated 2026 Model Pricing Auto-Matching:** Add explicit pricing entries for newer GPT-6 / Claude 4.5 / Gemini 3 & 4 model IDs discovered in real user logs
-- [ ] **In-Editor Screenshot / GIF Assets:** Add polished dashboard screenshots to Marketplace README (`packages/vscode-extension/README.md`) and `docs/index.html` to boost install conversion rate
+## Completed — v1.1.0 (2026-12-11)
+- [x] **Annual Plan (`$19/yr`, Save 68%)** on Polar.sh + live button on landing page
+- [x] **3 More Local Agent Parsers (now 8 total):** OpenCode, Aider, Continue.dev
+- [x] **Updated 2026 Model Pricing:** Claude 4.5, GPT-6, Gemini 3/4 + `costlens.customModelPricing` overrides
+- [x] **Shareable "AI Spend Card" (`npx costlens-ai --card`)** viral terminal card
 
-## v1.2.0 (Distribution & Viral Loops)
-- [ ] **Shareable "AI Spend Card" (`npx costlens-ai --card`):** Generates a clean terminal/PNG summary card developers love posting on X/Reddit (organic word-of-mouth loop)
+## Next — v1.2.0 (Conversion & Distribution)
+- [ ] **Team Pack (`$29/yr` for 5 seats)** on Polar.sh
+- [ ] **In-Editor Screenshot / GIF Assets:** Add polished dashboard screenshots to Marketplace README (`packages/vscode-extension/README.md`) and `docs/index.html` to boost install conversion rate
 - [ ] **Marketplace SEO Optimization:** Refine keywords, display title, and FAQ in `packages/vscode-extension/README.md` based on top VS Code search queries
 - [ ] **Community Launch Posts (Drafts Ready):**
   - [ ] Show HN (`Show HN: CostLens – 100% local AI coding spend & expense tracker`)

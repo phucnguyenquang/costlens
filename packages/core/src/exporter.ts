@@ -10,7 +10,7 @@ function csvEscape(value: string | number | undefined): string {
 }
 
 export function exportEventsToCsv(events: UsageEvent[]): string {
-  const priced = events.map(priceUsageEvent);
+  const priced = events.map((e) => priceUsageEvent(e));
   const header = [
     'timestamp_iso',
     'date',

@@ -7,8 +7,11 @@ import {
   aggregateUsage,
   exportEventsToCsv,
   exportExpenseReportHtml,
+  parseAiderLogs,
   parseClaudeCodeLogs,
   parseCodexLogs,
+  parseContinueLogs,
+  parseOpenCodeLogs,
   priceUsageEvent,
   resolveModelPricing,
 } from '../index';
@@ -114,6 +117,65 @@ describe('@costlens/core', () => {
     const html = exportExpenseReportHtml(report, { preparedBy: 'Alice' });
     assert.ok(html.includes('AI Coding Usage'));
     assert.ok(html.includes('api-server'));
+
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('parses OpenCode, Aider, Continue.dev logs and applies custom pricing overrides', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'costlens-v11-'));
+
+    // OpenCode
+    const ocDir = path.join(tmp, 'opencode', 'storage', 'message', 'ses-1');
+    fs.mkdirSync(ocDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(ocDir, 'msg-1.json'),
+      JSON.stringify({
+        id: 'm1',
+        sessionID: 'ses-1',
+        modelID: 'claude-sonnet-4-5',
+        path: { cwd: '/Users/dev/billing-app' },
+        tokens: { input: 20_000, output: 3_000, cache: { read: 80_000, write: 0 } },
+        time: { created: Date.now() },
+      })
+    );
+    const ocEvents = parseOpenCodeLogs(path.join(tmp, 'opencode'));
+    assert.equal(ocEvents.length, 1);
+    assert.equal(ocEvents[0].project, 'billing-app');
+
+    // Aider
+    const aiderFile = path.join(tmp, '.aider.chat.history.md');
+    fs.writeFileSync(
+      aiderFile,
+      '# aider chat started at 2026-12-11 10:00:00\n> Tokens: 15k sent, 2.5k received. Cost: $0.08 message\n'
+    );
+    const aiderEvents = parseAiderLogs([aiderFile]);
+    assert.equal(aiderEvents.length, 1);
+    assert.equal(aiderEvents[0].inputTokens, 15_000);
+    assert.equal(aiderEvents[0].reportedCostUsd, 0.08);
+
+    // Continue.dev
+    const contDir = path.join(tmp, 'continue', 'dev_data');
+    fs.mkdirSync(contDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(contDir, 'chat.jsonl'),
+      JSON.stringify({
+        timestamp: Date.now(),
+        modelTitle: 'gpt-6.2-astra',
+        workspaceDir: '/Users/dev/web-portal',
+        promptTokens: 10_000,
+        completionTokens: 1_000,
+      }) + '\n'
+    );
+    const contEvents = parseContinueLogs(path.join(tmp, 'continue'));
+    assert.equal(contEvents.length, 1);
+    assert.equal(contEvents[0].project, 'web-portal');
+
+    // Custom pricing override
+    const customPriced = priceUsageEvent(contEvents[0], {
+      'gpt-6.2': { inputPerMillion: 10.0, outputPerMillion: 40.0 },
+    });
+    // 0.01 * $10 + 0.001 * $40 = $0.14
+    assert.ok(Math.abs(customPriced.costUsd - 0.14) < 1e-6);
 
     fs.rmSync(tmp, { recursive: true, force: true });
   });

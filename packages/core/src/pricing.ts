@@ -1,11 +1,38 @@
-import { ModelPricing, PricedUsageEvent, UsageEvent } from './types';
+import { CustomPricingOverrides, ModelPricing, PricedUsageEvent, UsageEvent } from './types';
 
 /**
  * Curated per-1M-token USD pricing table (Anthropic, OpenAI, Google, DeepSeek, local).
  * Ordered from most specific to most general so prefix/substring matching picks the right tier.
  */
 export const MODEL_PRICING_TABLE: ModelPricing[] = [
-  // Anthropic Claude
+  // Anthropic Claude 4.5 / 4 / 3.x
+  {
+    match: 'claude-opus-4-5',
+    displayName: 'Claude Opus 4.5',
+    provider: 'Anthropic',
+    inputPerMillion: 15.0,
+    outputPerMillion: 75.0,
+    cacheReadPerMillion: 1.5,
+    cacheWritePerMillion: 18.75,
+  },
+  {
+    match: 'claude-sonnet-4-5',
+    displayName: 'Claude Sonnet 4.5',
+    provider: 'Anthropic',
+    inputPerMillion: 3.0,
+    outputPerMillion: 15.0,
+    cacheReadPerMillion: 0.3,
+    cacheWritePerMillion: 3.75,
+  },
+  {
+    match: 'claude-haiku-4-5',
+    displayName: 'Claude Haiku 4.5',
+    provider: 'Anthropic',
+    inputPerMillion: 1.0,
+    outputPerMillion: 5.0,
+    cacheReadPerMillion: 0.1,
+    cacheWritePerMillion: 1.25,
+  },
   {
     match: 'claude-opus-4',
     displayName: 'Claude Opus 4',
@@ -115,7 +142,16 @@ export const MODEL_PRICING_TABLE: ModelPricing[] = [
     cacheWritePerMillion: 1.0,
   },
 
-  // OpenAI GPT / o-series / Codex
+  // OpenAI GPT-6 / GPT-5 / o-series / Codex
+  {
+    match: 'gpt-6',
+    displayName: 'GPT-6',
+    provider: 'OpenAI',
+    inputPerMillion: 2.0,
+    outputPerMillion: 12.0,
+    cacheReadPerMillion: 0.2,
+    cacheWritePerMillion: 2.0,
+  },
   {
     match: 'gpt-5-mini',
     displayName: 'GPT-5 Mini',
@@ -216,7 +252,25 @@ export const MODEL_PRICING_TABLE: ModelPricing[] = [
     cacheWritePerMillion: 2.0,
   },
 
-  // Google Gemini
+  // Google Gemini 4 / 3 / 2.5
+  {
+    match: 'gemini-4',
+    displayName: 'Gemini 4',
+    provider: 'Google',
+    inputPerMillion: 1.25,
+    outputPerMillion: 10.0,
+    cacheReadPerMillion: 0.31,
+    cacheWritePerMillion: 1.25,
+  },
+  {
+    match: 'gemini-3-flash',
+    displayName: 'Gemini 3 Flash',
+    provider: 'Google',
+    inputPerMillion: 0.2,
+    outputPerMillion: 0.8,
+    cacheReadPerMillion: 0.05,
+    cacheWritePerMillion: 0.2,
+  },
   {
     match: 'gemini-2.5-pro',
     displayName: 'Gemini 2.5 Pro',
@@ -323,11 +377,31 @@ const FALLBACK_PRICING: ModelPricing = {
   cacheWritePerMillion: 2.5,
 };
 
-export function resolveModelPricing(modelName: string): ModelPricing {
+export function resolveModelPricing(
+  modelName: string,
+  customOverrides?: CustomPricingOverrides
+): ModelPricing {
   const normalized = (modelName || '').toLowerCase().trim();
   if (!normalized) {
     return FALLBACK_PRICING;
   }
+
+  if (customOverrides) {
+    for (const [pattern, rule] of Object.entries(customOverrides)) {
+      if (pattern && normalized.includes(pattern.toLowerCase())) {
+        return {
+          match: pattern,
+          displayName: modelName,
+          provider: 'Other',
+          inputPerMillion: rule.inputPerMillion,
+          outputPerMillion: rule.outputPerMillion,
+          cacheReadPerMillion: rule.cacheReadPerMillion ?? rule.inputPerMillion * 0.1,
+          cacheWritePerMillion: rule.cacheWritePerMillion ?? rule.inputPerMillion * 1.25,
+        };
+      }
+    }
+  }
+
   for (const entry of MODEL_PRICING_TABLE) {
     if (normalized.includes(entry.match)) {
       return entry;
@@ -339,8 +413,11 @@ export function resolveModelPricing(modelName: string): ModelPricing {
   };
 }
 
-export function priceUsageEvent(event: UsageEvent): PricedUsageEvent {
-  const pricing = resolveModelPricing(event.model);
+export function priceUsageEvent(
+  event: UsageEvent,
+  customOverrides?: CustomPricingOverrides
+): PricedUsageEvent {
+  const pricing = resolveModelPricing(event.model, customOverrides);
   const perM = 1_000_000;
 
   const inputCostUsd = (event.inputTokens / perM) * pricing.inputPerMillion;

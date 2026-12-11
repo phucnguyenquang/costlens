@@ -4,7 +4,9 @@ export type AgentSource =
   | 'cline'
   | 'roo-code'
   | 'gemini-cli'
-  | 'opencode';
+  | 'opencode'
+  | 'aider'
+  | 'continue';
 
 export interface UsageEvent {
   id: string;
@@ -127,6 +129,18 @@ export interface ScanOptions {
   geminiDir?: string;
   vscodeStorageDirs?: string[];
   opencodeDir?: string;
+  aiderHistoryFiles?: string[];
+  continueDir?: string;
   /** Only include events after this epoch ms */
   sinceMs?: number;
 }
+
+export type CustomPricingOverrides = Record<
+  string,
+  {
+    inputPerMillion: number;
+    outputPerMillion: number;
+    cacheReadPerMillion?: number;
+    cacheWritePerMillion?: number;
+  }
+>;
