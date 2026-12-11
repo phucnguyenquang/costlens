@@ -50,9 +50,9 @@ function getConfig() {
     refreshIntervalSeconds: Math.max(10, cfg.get<number>('refreshIntervalSeconds', 30)),
     dailyBudgetUsd: Math.max(0, cfg.get<number>('dailyBudgetUsd', 0)),
     monthlyBudgetUsd: Math.max(0, cfg.get<number>('monthlyBudgetUsd', 50)),
-    checkoutUrl: cfg.get<string>('checkoutUrl', 'https://phucnguyenquang.github.io/costlens/#pricing'),
-    licenseProvider: cfg.get<'lemonsqueezy' | 'polar'>('licenseProvider', 'lemonsqueezy'),
-    polarOrganizationId: cfg.get<string>('polarOrganizationId', ''),
+    checkoutUrl: cfg.get<string>('checkoutUrl', 'https://buy.polar.sh/polar_cl_3MAnvB8PxnQV5tXfWQSRtWLZdxc2I3dtrj4kK3a16Gk'),
+    licenseProvider: cfg.get<'lemonsqueezy' | 'polar'>('licenseProvider', 'polar'),
+    polarOrganizationId: cfg.get<string>('polarOrganizationId', '4f4fb652-9866-49a4-9226-5b97ea28fe75'),
   };
 }
 

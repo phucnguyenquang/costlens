@@ -80,19 +80,19 @@
         },
         "costlens.checkoutUrl": {
           "type": "string",
-          "default": "https://phucnguyenquang.github.io/costlens/#pricing",
+          "default": "https://buy.polar.sh/polar_cl_3MAnvB8PxnQV5tXfWQSRtWLZdxc2I3dtrj4kK3a16Gk",
           "description": "Checkout URL for CostLens Pro license keys."
         },
         "costlens.licenseProvider": {
           "type": "string",
-          "enum": ["lemonsqueezy", "polar"],
-          "default": "lemonsqueezy",
+          "enum": ["polar", "lemonsqueezy"],
+          "default": "polar",
           "description": "License validation provider."
         },
         "costlens.polarOrganizationId": {
           "type": "string",
-          "default": "",
-          "description": "Polar.sh Organization ID (only needed if using Polar license keys)."
+          "default": "4f4fb652-9866-49a4-9226-5b97ea28fe75",
+          "description": "Polar.sh Organization ID (used for Polar license key validation)."
         }
       }
     }
